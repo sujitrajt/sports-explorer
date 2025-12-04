@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { fetchLeagueTeams, searchTeams } from "./api/sportsApi";
+import { fetchLeagueTeams, searchTeams, LEAGUES } from "./api/sportsApi";
 import TeamDetails from "./components/TeamDetails";
 import type { Team } from "./types";
 import "./App.css";
@@ -9,30 +9,42 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedTeam, setSelectedTeam] = useState<Team | null>(null);
+  const [selectedLeague, setSelectedLeague] = useState(LEAGUES[0].id);
 
-  const loadTeams = async () => {
+  const loadTeams = async (leagueId: string) => {
     try {
       setLoading(true);
-      const data = await fetchLeagueTeams("4328");
-      console.log(data); // Premier League
-      setTeams(data.teams);
+      console.log("Loading teams for league ID:", leagueId);
+      const data = await fetchLeagueTeams(leagueId);
+      console.log("API Response:", data);
+      const returnedTeams = Array.isArray(data.teams) ? data.teams : [];
+      console.log("Teams returned:", returnedTeams.length);
+      if (returnedTeams.length > 0) {
+        console.log("First team:", returnedTeams[0].strTeam, "League:", returnedTeams[0].strLeague);
+      }
+      setTeams(returnedTeams);
     } finally {
       setLoading(false);
     }
   };
 
+  const handleLeagueChange = (leagueId: string) => {
+    setSelectedLeague(leagueId);
+    setQuery("");
+  };
+
   const handleSearch = async () => {
-    if (!query.trim()) return loadTeams();
+    if (!query.trim()) return loadTeams(selectedLeague);
 
     setLoading(true);
     const data = await searchTeams(query);
-    setTeams(data.teams || []);
+    setTeams(Array.isArray(data.teams) ? data.teams : []);
     setLoading(false);
   };
 
   useEffect(() => {
-    loadTeams();
-  }, []);
+    loadTeams(selectedLeague);
+  }, [selectedLeague]);
 
   // If a team is selected, show the TeamDetails component
   if (selectedTeam) {
@@ -46,6 +58,17 @@ function App() {
       </div>
 
       <div className="app-content">
+        <div className="league-selector">
+          <label>Select League:</label>
+          <select value={selectedLeague} onChange={(e) => handleLeagueChange(e.target.value)}>
+            {LEAGUES.map((league) => (
+              <option key={league.id} value={league.id}>
+                {league.country} {league.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="search-container">
           <input
             placeholder="Search team..."

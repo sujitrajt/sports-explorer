@@ -26,6 +26,43 @@
   padding: 0 2.5rem 2.5rem;
 }
 
+.league-selector {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  max-width: 600px;
+}
+
+.league-selector label {
+  font-weight: 600;
+  color: #333;
+  font-size: 1rem;
+}
+
+.league-selector select {
+  padding: 0.875rem 1rem;
+  font-size: 1rem;
+  border: 1px solid #ddd;
+  border-radius: 6px;
+  background-color: white;
+  color: #333;
+  cursor: pointer;
+  transition: all 0.25s;
+  min-width: 250px;
+}
+
+.league-selector select:hover {
+  border-color: #0066cc;
+  box-shadow: 0 2px 4px rgba(0, 102, 204, 0.1);
+}
+
+.league-selector select:focus {
+  outline: none;
+  border-color: #0066cc;
+  box-shadow: 0 0 0 3px rgba(0, 102, 204, 0.1);
+}
+
 .search-container {
   display: flex;
   gap: 1rem;
@@ -131,6 +168,16 @@
 
   .app-content {
     padding: 0 1rem 1.5rem;
+  }
+
+  .league-selector {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .league-selector select {
+    width: 100%;
+    min-width: unset;
   }
 
   .team-grid {
